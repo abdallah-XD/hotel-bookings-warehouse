@@ -60,7 +60,7 @@ The warehouse is one SQLite file in `build/`, so any SQL tool can open it.
 ## How it works
 
 ```mermaid
-flowchart LR
+flowchart TB
   A[Raw CSV] --> B[stage]
   B -->|bad rows, with the reason| R[(rejected_booking)]
   B --> D[(dim_date · dim_hotel<br>dim_country · dim_channel<br>dim_terms)]
