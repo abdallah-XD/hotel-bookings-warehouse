@@ -1,6 +1,27 @@
-# Hotel bookings warehouse
+<p align="center">
+  <img src="docs/banner.webp" alt="Hotel Bookings Warehouse: 119,390 raw bookings, 26.0 million euros really earned, a 32% overcount found and fixed" width="100%">
+</p>
 
-Turns 119,390 raw hotel bookings into a star-schema warehouse that can be loaded again and again without changing the answer, and that refuses data that breaks its rules.
+<h1 align="center">Hotel bookings warehouse</h1>
+
+<p align="center">
+  Turns 119,390 raw hotel bookings into a star-schema warehouse that can be loaded again and again<br>without changing the answer, and that refuses data that breaks its rules.
+</p>
+
+<p align="center">
+  <a href="https://github.com/abdallah-XD/hotel-bookings-warehouse/actions/workflows/tests.yml"><img src="https://github.com/abdallah-XD/hotel-bookings-warehouse/actions/workflows/tests.yml/badge.svg" alt="Tests"></a>
+  <img src="https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white" alt="Python 3.11+">
+  <img src="https://img.shields.io/badge/SQLite-003B57?logo=sqlite&logoColor=white" alt="SQLite">
+  <img src="https://img.shields.io/badge/Licence-MIT-6E7781" alt="MIT licence">
+</p>
+
+<p align="center">
+  <a href="#why-it-exists">Why it exists</a> ·
+  <a href="#run-it">Run it</a> ·
+  <a href="#how-it-works">How it works</a> ·
+  <a href="#tests">Tests</a> ·
+  <a href="#limits">Limits</a>
+</p>
 
 ![Money booked and money earned for each month](docs/revenue.png)
 
@@ -38,12 +59,16 @@ The warehouse is one SQLite file in `build/`, so any SQL tool can open it.
 
 ## How it works
 
-```
-raw CSV ─► stage ─► rejected_booking   bad rows, each with its reason
-             │
-             ├────► dim_date  dim_hotel  dim_country  dim_channel  dim_terms
-             └────► fact_booking ─► five checks ─► views ─► commit
-                                        └─► one fails: everything is undone
+```mermaid
+flowchart LR
+  A[Raw CSV] --> B[stage]
+  B -->|bad rows, with the reason| R[(rejected_booking)]
+  B --> D[(dim_date · dim_hotel<br>dim_country · dim_channel<br>dim_terms)]
+  B --> F[(fact_booking)]
+  D --> C{Five checks}
+  F --> C
+  C -->|all pass| V[Views, then commit]
+  C -->|one fails| U[Everything is undone]
 ```
 
 - **Keys that never change.** A booking's key is made of its content and how many times that content has appeared, so the same file always gives the same keys.
